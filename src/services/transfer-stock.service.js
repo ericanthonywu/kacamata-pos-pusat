@@ -1,5 +1,7 @@
 const db = require('../config/database');
 const barangRepo = require('../repositories/barang.repository');
+const transferStockRepo = require('../repositories/transfer-stock.repository');
+const { todayStr } = require('../utils/date.helper');
 
 /**
  * Service for Transfer Stock operations
@@ -133,7 +135,7 @@ async function pushTransferToBranch(config, payload) {
   }
 }
 
-exports.executeTransfer = async function (data) {
+exports.executeTransfer = async function (data, user) {
   const batchType = 'transfer'; // Strictly Kirim Stok (Transfer Out) from Pusat to Cabang
   let rawItems = [];
 
@@ -233,7 +235,32 @@ exports.executeTransfer = async function (data) {
 
     const totalQty = results.reduce((sum, r) => sum + r.qty, 0);
 
+    const header = await transferStockRepo.createTransferRecord(
+      {
+        tanggal: data.tanggal || todayStr(),
+        tujuan: 'Cabang Ketapang',
+        total_items: results.length,
+        total_qty: totalQty,
+        notes: data.notes || '',
+        branch_synced: false,
+        user_id: user && user.id !== undefined ? user.id : null,
+        user_nama: user ? (user.nama || user.username || null) : null,
+      },
+      results.map((r) => ({
+        local_barang_id: r.local_barang_id,
+        local_barang_nama: r.local_barang_nama,
+        barcode_id: r.barcode_id || null,
+        external_barang_id: String(r.external_barang_id),
+        external_barang_nama: r.external_barang_nama || null,
+        qty: r.qty,
+        old_qty: r.old_qty,
+        new_qty: r.new_qty,
+      })),
+      trx
+    );
+
     return {
+      transfer_id: header.id,
       type: 'transfer',
       notes: data.notes || '',
       total_items: results.length,
@@ -272,5 +299,24 @@ exports.executeTransfer = async function (data) {
     txResult.branch_note = pushRes.error || pushRes.message || 'Cabang Ketapang sedang offline';
   }
 
+  await transferStockRepo.updateBranchSync(
+    txResult.transfer_id,
+    txResult.branch_synced,
+    txResult.branch_note
+  );
+
   return txResult;
+};
+
+exports.getHistoryDatatables = function (params) {
+  return transferStockRepo.getDatatablesData(params);
+};
+
+exports.getHistoryDetail = async function (id) {
+  const header = await transferStockRepo.findHeaderById(id);
+  if (!header) {
+    throw Object.assign(new Error('Riwayat transfer tidak ditemukan'), { status: 404 });
+  }
+  const items = await transferStockRepo.findDetailsByTransferId(id);
+  return { ...header, items };
 };

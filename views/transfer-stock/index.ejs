@@ -85,17 +85,6 @@
         <i class="bi bi-send-check me-1"></i> Transfer ke Cabang Ketapang
       </button>
     </div>
-
-    <!-- Riwayat Sesi Ini -->
-    <div class="card p-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-1"></i> Riwayat Sesi Ini</h6>
-        <span class="badge bg-secondary" id="sessionCount">0</span>
-      </div>
-      <div id="sessionLogs" class="small text-muted" style="max-height: 250px; overflow-y: auto;">
-        Belum ada transaksi transfer pada sesi ini.
-      </div>
-    </div>
   </div>
 
   <!-- RIGHT: 1. Katalog Barang (Pusat) & 2. Item Transfer List -->
@@ -172,14 +161,75 @@
   </div>
 </div>
 
+<!-- HISTORY TABLE: Riwayat Transfer Stock -->
+<div class="card p-3 mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-1"></i> Riwayat Transfer Stock</h6>
+      <small class="text-muted">Catatan permanen seluruh pengiriman stok dari Gudang KL ke Cabang Ketapang</small>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tblHistoryTransfer && tblHistoryTransfer.ajax.reload(null, false)" title="Refresh Riwayat">
+      <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+    </button>
+  </div>
+  <div class="table-responsive">
+    <table id="tblHistoryTransfer" class="table table-hover table-sm mb-0 table-custom-middle" style="width:100%">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Tujuan</th>
+          <th>User</th>
+          <th class="text-center">Jml Item</th>
+          <th class="text-center">Total Qty</th>
+          <th>Catatan</th>
+          <th>Status Cabang</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Detail Transfer -->
+<div class="modal fade" id="modalDetailTransfer" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold"><i class="bi bi-list-check me-1"></i> Detail Transfer Stock <span id="detailTransferId" class="text-muted"></span></h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="detailTransferMeta" class="row g-2 small mb-3"></div>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered mb-0 align-middle">
+            <thead>
+              <tr>
+                <th>Barang (Gudang KL)</th>
+                <th>Target Cabang</th>
+                <th class="text-center">Qty</th>
+                <th class="text-center">Stok KL (Sebelum → Sesudah)</th>
+              </tr>
+            </thead>
+            <tbody id="detailTransferItems"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 var tblKatalog;
+var tblHistoryTransfer;
 var externalItems = [];
 var externalLoaded = false;
 var cabangMatchMap = new Map();
 var cabangBarcodeMap = new Map();
 var selectedItems = [];
-var sessionLogs = [];
 
 // Helper normalisasi resep/ukuran
 function normalizeRxValue(val) {
@@ -596,8 +646,10 @@ function saveTransfer(btn) {
   }
 
   var notes = $('#notes').val().trim();
+  var tanggal = $('#tanggal').val();
   var payload = {
     type: 'transfer',
+    tanggal: tanggal,
     notes: notes,
     items: selectedItems.map(function (it) {
       return {
@@ -634,24 +686,6 @@ function saveTransfer(btn) {
           buildCabangMaps();
         }
 
-        // Add to session log
-        var logTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        var logHtml = '<div class="border-bottom pb-2 mb-2">' +
-          '<div class="d-flex justify-content-between align-items-center">' +
-            '<span class="badge bg-primary">Gudang KL → Cabang</span>' +
-            '<span class="text-muted font-monospace" style="font-size:0.75rem;">' + logTime + '</span>' +
-          '</div>' +
-          '<div class="fw-semibold mt-1">' + res.data.total_items + ' Jenis (' + res.data.total_qty + ' Pcs)</div>' +
-          (notes ? ('<div class="text-muted fst-italic" style="font-size:0.75rem;">"' + escapeHtml(notes) + '"</div>') : '') +
-        '</div>';
-
-        if (sessionLogs.length === 0) {
-          $('#sessionLogs').empty();
-        }
-        sessionLogs.unshift(res.data);
-        $('#sessionLogs').prepend(logHtml);
-        $('#sessionCount').text(sessionLogs.length);
-
         // Reset list & notes
         selectedItems = [];
         $('#notes').val('');
@@ -660,6 +694,7 @@ function saveTransfer(btn) {
 
         // Reload data from server
         tblKatalog.ajax.reload(null, false);
+        if (tblHistoryTransfer) tblHistoryTransfer.ajax.reload(null, false);
       } else {
         showToast((res && res.message) || 'Gagal menyimpan transfer', 'danger');
       }
@@ -868,7 +903,130 @@ $(function () {
 
   // Muat data eksternal cabang
   loadExternalItems();
+
+  // Inisialisasi DataTable Riwayat Transfer Stock
+  tblHistoryTransfer = $('#tblHistoryTransfer').DataTable({
+    processing: true,
+    serverSide: true,
+    pageLength: 10,
+    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+    ajax: {
+      url: (window.__APP_PREFIX__ || '') + '/transfer-stock/history/dt'
+    },
+    order: [[0, 'desc']],
+    language: dtLanguageID,
+    searchDelay: 350,
+    columns: [
+      {
+        data: 'created_at',
+        render: function (d, type, row) {
+          if (!d) return escapeHtml(row.tanggal || '-');
+          var dt = new Date(d);
+          return '<div class="fw-semibold">' + dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + '</div>' +
+            '<small class="text-muted font-monospace">' + dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '</small>';
+        }
+      },
+      {
+        data: 'tujuan',
+        render: function (d) {
+          return '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">' + escapeHtml(d || 'Cabang Ketapang') + '</span>';
+        }
+      },
+      {
+        data: 'user_nama',
+        render: function (d) {
+          return escapeHtml(d || '-');
+        }
+      },
+      {
+        data: 'total_items',
+        className: 'text-center',
+        render: function (d) {
+          return '<span class="fw-semibold">' + (Number(d) || 0) + '</span> Jenis';
+        }
+      },
+      {
+        data: 'total_qty',
+        className: 'text-center',
+        render: function (d) {
+          return '<span class="badge bg-secondary">' + (Number(d) || 0) + ' Pcs</span>';
+        }
+      },
+      {
+        data: 'notes',
+        orderable: false,
+        render: function (d) {
+          return d ? '<span class="small">' + escapeHtml(d) + '</span>' : '<span class="text-muted small">-</span>';
+        }
+      },
+      {
+        data: 'branch_synced',
+        render: function (d, type, row) {
+          if (d) {
+            return '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Tersinkron</span>';
+          }
+          var title = row.branch_note ? ' title="' + escapeHtml(row.branch_note) + '"' : '';
+          return '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"' + title + '><i class="bi bi-exclamation-triangle me-1"></i>Belum Sinkron</span>';
+        }
+      },
+      {
+        data: 'id',
+        orderable: false,
+        className: 'text-end text-nowrap',
+        render: function (id) {
+          return '<button type="button" class="btn btn-sm btn-outline-info" onclick="openHistoryDetail(' + id + ')"><i class="bi bi-eye me-1"></i>Detail</button>';
+        }
+      }
+    ]
+  });
 });
+
+function openHistoryDetail(id) {
+  $('#detailTransferId').text('#' + id);
+  $('#detailTransferMeta').html('<div class="col-12 text-muted">Memuat detail...</div>');
+  $('#detailTransferItems').html('<tr><td colspan="4" class="text-center text-muted py-3">Memuat...</td></tr>');
+  var modalEl = document.getElementById('modalDetailTransfer');
+  var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  modal.show();
+
+  $.ajax({
+    url: (window.__APP_PREFIX__ || '') + '/transfer-stock/history/' + id,
+    method: 'GET',
+    success: function (res) {
+      if (!res || !res.success || !res.data) {
+        $('#detailTransferItems').html('<tr><td colspan="4" class="text-center text-danger py-3">Gagal memuat detail</td></tr>');
+        return;
+      }
+      var h = res.data;
+      var dtStr = h.created_at ? new Date(h.created_at).toLocaleString('id-ID') : (h.tanggal || '-');
+      var syncBadge = h.branch_synced
+        ? '<span class="badge bg-success">Tersinkron</span>'
+        : '<span class="badge bg-warning text-dark">Belum Sinkron' + (h.branch_note ? ' (' + escapeHtml(h.branch_note) + ')' : '') + '</span>';
+      $('#detailTransferMeta').html(
+        '<div class="col-md-4"><strong>Waktu:</strong> ' + escapeHtml(dtStr) + '</div>' +
+        '<div class="col-md-4"><strong>User:</strong> ' + escapeHtml(h.user_nama || '-') + '</div>' +
+        '<div class="col-md-4"><strong>Status:</strong> ' + syncBadge + '</div>' +
+        (h.notes ? '<div class="col-12"><strong>Catatan:</strong> ' + escapeHtml(h.notes) + '</div>' : '')
+      );
+
+      var rows = '';
+      (h.items || []).forEach(function (it) {
+        var stockInfo = (it.old_qty !== null && it.new_qty !== null) ? (it.old_qty + ' → ' + it.new_qty) : '-';
+        rows += '<tr>' +
+          '<td><div class="fw-semibold">' + escapeHtml(it.local_barang_nama) + '</div>' +
+            (it.barcode_id ? '<small class="text-muted font-monospace">' + escapeHtml(it.barcode_id) + '</small>' : '') + '</td>' +
+          '<td>' + escapeHtml(it.external_barang_nama || it.external_barang_id || '-') + '</td>' +
+          '<td class="text-center fw-bold">' + (Number(it.qty) || 0) + '</td>' +
+          '<td class="text-center font-monospace small">' + escapeHtml(stockInfo) + '</td>' +
+        '</tr>';
+      });
+      $('#detailTransferItems').html(rows || '<tr><td colspan="4" class="text-center text-muted py-3">Tidak ada item</td></tr>');
+    },
+    error: function () {
+      $('#detailTransferItems').html('<tr><td colspan="4" class="text-center text-danger py-3">Terjadi kesalahan saat memuat detail</td></tr>');
+    }
+  });
+}
 </script>
 
 <%- include('../partials/bottom') %>
