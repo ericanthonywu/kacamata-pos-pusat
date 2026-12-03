@@ -117,6 +117,18 @@ exports.findById = function (id, trx) {
     .first();
 };
 
+exports.findActiveByName = function (namaBarang, excludeId = null) {
+  const normalized = (namaBarang || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  let query = db(TABLE)
+    .select('id', 'nama_barang', 'sph_r', 'sph_l', 'cyl_r', 'cyl_l', 'add_r', 'add_l')
+    .whereNull('deleted_at')
+    .whereRaw("LOWER(REGEXP_REPLACE(TRIM(nama_barang), '\\s+', ' ', 'g')) = ?", [normalized]);
+  if (excludeId) {
+    query = query.whereNot('id', excludeId);
+  }
+  return query;
+};
+
 exports.findByIds = function (ids, trx) {
   if (!ids || ids.length === 0) return Promise.resolve([]);
   return (trx || db)(TABLE)
