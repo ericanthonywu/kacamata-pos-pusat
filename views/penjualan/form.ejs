@@ -99,16 +99,13 @@
 
           <!-- Aksesoris -->
           <div class="card p-3 mb-3">
-            <h6>🛍️ Aksesoris</h6>
-            <select class="form-select mb-2" id="aksesoris_barang_id">
-              <option value="">-- Pilih Aksesoris --</option>
-            </select>
-            <div class="row g-2" id="aksesoris_fields" style="display:none">
-              <div class="col-6"><label class="form-label small">Harga</label><input type="text"
-                  class="form-control form-control-sm calc-input input-currency" id="aksesoris_harga" value="0"></div>
-              <div class="col-6"><label class="form-label small">Qty</label><input type="number"
-                  class="form-control form-control-sm calc-input" id="aksesoris_jumlah" value="1" min="1"></div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="mb-0">🛍️ Aksesoris</h6>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddAksesoris">
+                <i class="bi bi-plus"></i> Tambah Aksesoris
+              </button>
             </div>
+            <div id="aksesorisContainer"></div>
           </div>
 
           <!-- Lain-lain -->
@@ -243,10 +240,10 @@
           $('#pelanggan_id').select2({ theme: 'bootstrap-5', placeholder: '-- Pilih --', allowClear: true });
           $('#sales_id').select2({ theme: 'bootstrap-5', placeholder: '-- Pilih --', allowClear: true });
 
-          function initSelect2Barang(selector, type, kategori) {
-            $(selector).select2({
+          function buildBarangSelect2Options(kategori, placeholder) {
+            return {
               theme: 'bootstrap-5',
-              placeholder: '-- Pilih --',
+              placeholder: placeholder || '-- Pilih --',
               allowClear: true,
               language: {
                 noResults: function () {
@@ -292,7 +289,11 @@
                 },
                 cache: true
               }
-            }).on('select2:select', function (e) {
+            };
+          }
+
+          function initSelect2Barang(selector, type, kategori) {
+            $(selector).select2(buildBarangSelect2Options(kategori)).on('select2:select', function (e) {
               var b = e.params.data.item;
 
               // Handle Price & Qty visibility
@@ -320,10 +321,59 @@
             });
           }
 
+          function addAksesorisRow() {
+            var $row = $(
+              '<div class="aksesoris-row border rounded p-2 mb-2">' +
+                '<div class="d-flex gap-2 align-items-start">' +
+                  '<div class="flex-grow-1">' +
+                    '<select class="form-select aksesoris-barang-select">' +
+                      '<option value="">-- Pilih Aksesoris --</option>' +
+                    '</select>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-aksesoris" title="Hapus"><i class="bi bi-trash"></i></button>' +
+                '</div>' +
+                '<div class="row g-2 mt-1 aksesoris-fields" style="display:none">' +
+                  '<div class="col-6"><label class="form-label small">Harga</label><input type="text" class="form-control form-control-sm calc-input input-currency aksesoris-harga" value="0"></div>' +
+                  '<div class="col-6"><label class="form-label small">Qty</label><input type="text" inputmode="numeric" class="form-control form-control-sm calc-input aksesoris-jumlah qty-numeric-input" value="1"></div>' +
+                '</div>' +
+              '</div>'
+            );
+            $('#aksesorisContainer').append($row);
+            $row.find('.aksesoris-barang-select')
+              .select2(buildBarangSelect2Options('aksesoris', '-- Pilih Aksesoris --'))
+              .on('select2:select', function (e) {
+                var b = e.params.data.item;
+                $row.find('.aksesoris-harga').val(parseInt(b.harga_jual) || 0).trigger('input');
+                $row.find('.aksesoris-fields').show();
+                calculate();
+              })
+              .on('select2:unselect', function () {
+                $row.find('.aksesoris-fields').hide();
+                calculate();
+              });
+          }
+
           initSelect2Barang('#frame_barang_id', 'frame', 'frame');
           initSelect2Barang('#lensa_l_barang_id', 'lensa_l', 'lensa, softlens');
           initSelect2Barang('#lensa_r_barang_id', 'lensa_r', 'lensa, softlens');
-          initSelect2Barang('#aksesoris_barang_id', 'aksesoris', 'aksesoris');
+          addAksesorisRow();
+
+          $('#btnAddAksesoris').on('click', addAksesorisRow);
+          $(document).on('click', '.btn-remove-aksesoris', function () {
+            $(this).closest('.aksesoris-row').remove();
+            calculate();
+          });
+          $(document).on('input', '.qty-numeric-input', function () {
+            var clean = $(this).val().replace(/[^0-9]/g, '');
+            if ($(this).val() !== clean) $(this).val(clean);
+            if (!clean) return;
+            calculate();
+          });
+          $(document).on('change blur', '.qty-numeric-input', function () {
+            var val = parseInt($(this).val(), 10);
+            if (!val || val < 1) $(this).val('1');
+            calculate();
+          });
         });
 
         function saveNewPelanggan(btn) {
@@ -373,14 +423,33 @@
           return h * j;
         }
 
+        function getAksesorisItems() {
+          var list = [];
+          $('#aksesorisContainer .aksesoris-row').each(function () {
+            var $row = $(this);
+            var bid = $row.find('.aksesoris-barang-select').val();
+            if (!bid) return;
+            list.push({
+              tipe: 'aksesoris',
+              barang_id: parseInt(bid, 10),
+              harga: parseFloat($row.find('.aksesoris-harga').val().replace(/[^0-9]/g, '')) || 0,
+              jumlah: parseInt($row.find('.aksesoris-jumlah').val(), 10) || 1
+            });
+          });
+          return list;
+        }
+
         function calculate() {
           var subtotal = 0;
-          ['frame', 'lensa_r', 'lensa_l', 'aksesoris'].forEach(function (type) {
+          ['frame', 'lensa_r', 'lensa_l'].forEach(function (type) {
             if ($('#' + type + '_barang_id').val()) {
               var h = parseInt($('#' + type + '_harga').val().replace(/[^0-9]/g, '')) || 0;
               var q = parseInt($('#' + type + '_jumlah').val()) || 1;
               subtotal += (h * q);
             }
+          });
+          getAksesorisItems().forEach(function (item) {
+            subtotal += (item.harga * item.jumlah);
           });
 
           if ($('#lain_keterangan').val().trim()) {
@@ -416,7 +485,8 @@
         }
 
         async function savePenjualan(withPrint, btn) {
-          var items = [buildItem('frame'), buildItem('lensa_l'), buildItem('lensa_r'), buildItem('aksesoris')].filter(Boolean);
+          var items = [buildItem('frame'), buildItem('lensa_l'), buildItem('lensa_r')].filter(Boolean)
+            .concat(getAksesorisItems());
 
           if ($('#lain_keterangan').val().trim()) {
             items.push({

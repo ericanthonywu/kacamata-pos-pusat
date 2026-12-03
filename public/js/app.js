@@ -130,7 +130,7 @@ async function printNotaData(d) {
     var frameItem = (d.detail || []).find(function (i) { return i.tipe === 'frame'; });
     var lensaRItem = (d.detail || []).find(function (i) { return i.tipe === 'lensa_r'; });
     var lensaLItem = (d.detail || []).find(function (i) { return i.tipe === 'lensa_l'; });
-    var aksesorisItem = (d.detail || []).find(function (i) { return i.tipe === 'aksesoris'; });
+    var aksesorisItems = (d.detail || []).filter(function (i) { return i.tipe === 'aksesoris'; });
     var lainLainItems = (d.detail || []).filter(function (i) { return i.tipe === 'lain_lain'; });
 
     var subtotal = d.subtotal || d.total || 0;
@@ -196,10 +196,10 @@ async function printNotaData(d) {
         lines.push(padRight(itemNum + '. LENSA(L): ' + (lensaLItem.nama_barang || '-'), W - 25) + padLeft('Rp ' + Number(lensaLItem.harga * lensaLItem.jumlah).toLocaleString('id-ID'), 25));
         itemNum++;
       }
-      if (aksesorisItem) {
+      aksesorisItems.forEach(function (aksesorisItem) {
         lines.push(padRight(itemNum + '. AKSESORIS: ' + (aksesorisItem.nama_barang || '-'), W - 25) + padLeft('Rp ' + Number(aksesorisItem.harga * aksesorisItem.jumlah).toLocaleString('id-ID'), 25));
         itemNum++;
-      }
+      });
       lainLainItems.forEach(function (item) {
         var catName = (item.kategori_nama || 'LAIN-LAIN').toUpperCase();
         if (catName.length > 9) catName = catName.substring(0, 9);
