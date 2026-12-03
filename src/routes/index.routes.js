@@ -8,7 +8,7 @@ const { promisify } = require('util');
 const execAsync = promisify(exec);
 
 const auth = require('../middleware/auth');
-const { requireAdmin, requireAdminOrGudang, requireAdminOrKasir } = require('../middleware/rbac');
+const { requireAdmin, requireAdminOrGudang } = require('../middleware/rbac');
 
 const pembayaranPembelianService = require('../services/pembayaran-pembelian.service');
 const pembayaranPenjualanService = require('../services/pembayaran-penjualan.service');
@@ -129,7 +129,7 @@ router.use('/pembayaran-pembelian', requireAdmin, require('./pembayaran-pembelia
 router.use('/pembayaran-penjualan', require('./pembayaran-penjualan.routes'));
 router.use('/laporan', require('./laporan.routes'));
 router.use('/bukti-hitung-fisik', require('./bukti-hitung-fisik.routes'));
-router.use('/transfer-stock', auth, requireAdminOrKasir, require('./transfer-stock.routes'));
+router.use('/transfer-stock', auth, requireAdmin, require('./transfer-stock.routes'));
 
 // Penjualan Nota API (Called by kacamata-pos-print microservice)
 const penjualanController = require('../controllers/penjualan.controller');

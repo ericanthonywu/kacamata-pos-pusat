@@ -1,7 +1,6 @@
 <% const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
 <% const isAdmin = currentUser && currentUser.hak_akses === 'admin'; %>
 <% const isGudang = currentUser && currentUser.hak_akses === 'gudang'; %>
-<% const isKasir = currentUser && currentUser.hak_akses === 'kasir'; %>
 <nav class="sidebar">
   <div class="sidebar-brand">
     <i class="bi bi-eyeglasses"></i>
@@ -80,7 +79,7 @@
     <a href="<%= bp %>/stock-gudang" class="sidebar-link <%= activePage === 'stock-gudang' ? 'active' : '' %>">
       <i class="bi bi-house-gear"></i> Stock Gudang
     </a>
-    <% if (isAdmin || isKasir) { %>
+    <% if (isAdmin) { %>
     <a href="<%= bp %>/transfer-stock" class="sidebar-link <%= activePage === 'transfer-stock' ? 'active' : '' %>">
       <i class="bi bi-arrow-left-right"></i> Transfer Stock
     </a>
