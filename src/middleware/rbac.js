@@ -52,4 +52,5 @@ module.exports = {
   requireAdmin: requireRole('admin'),
   requireGudang: requireRole('gudang'),
   requireAdminOrGudang: requireAnyOf(['admin', 'gudang']),
+  requireAdminOrKasir: requireAnyOf(['admin', 'kasir']),
 };
