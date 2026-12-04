@@ -269,9 +269,9 @@ function getItemMatchKey(item) {
 }
 
 function formatPrescription(b) {
-  var sph = b.sph_r || b.sph_l || b.sph || '';
-  var cyl = b.cyl_r || b.cyl_l || b.cyl || '';
-  var add = b.add_r || b.add_l || b.add || '';
+  var sph = b.b_sph_r || b.b_sph_l || b.sph_r || b.sph_l || b.sph || '';
+  var cyl = b.b_cyl_r || b.b_cyl_l || b.cyl_r || b.cyl_l || b.cyl || '';
+  var add = b.b_add_r || b.b_add_l || b.add_r || b.add_l || b.add || '';
   if (sph || cyl || add) {
     return ' (SPH: ' + (sph || '-') + ' CYL: ' + (cyl || '-') + ' ADD: ' + (add || '-') + ')';
   }

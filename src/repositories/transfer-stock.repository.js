@@ -33,8 +33,18 @@ exports.findHeaderById = function (id) {
 
 exports.findDetailsByTransferId = function (transferStockId) {
   return db(DETAIL_TABLE)
-    .where('transfer_stock_id', transferStockId)
-    .orderBy('id', 'asc');
+    .select(
+      `${DETAIL_TABLE}.*`,
+      'barang.sph_r as b_sph_r',
+      'barang.cyl_r as b_cyl_r',
+      'barang.add_r as b_add_r',
+      'barang.sph_l as b_sph_l',
+      'barang.cyl_l as b_cyl_l',
+      'barang.add_l as b_add_l'
+    )
+    .leftJoin('barang', `${DETAIL_TABLE}.local_barang_id`, 'barang.id')
+    .where(`${DETAIL_TABLE}.transfer_stock_id`, transferStockId)
+    .orderBy(`${DETAIL_TABLE}.id`, 'asc');
 };
 
 exports.getDatatablesData = async function (params) {
