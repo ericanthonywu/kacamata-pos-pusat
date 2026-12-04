@@ -1012,8 +1012,9 @@ function openHistoryDetail(id) {
       var rows = '';
       (h.items || []).forEach(function (it) {
         var stockInfo = (it.old_qty !== null && it.new_qty !== null) ? (it.old_qty + ' → ' + it.new_qty) : '-';
+        var rx = formatPrescription(it);
         rows += '<tr>' +
-          '<td><div class="fw-semibold">' + escapeHtml(it.local_barang_nama) + '</div>' +
+          '<td><div class="fw-semibold">' + escapeHtml(it.local_barang_nama) + (rx ? '<span class="text-primary fw-normal small">' + escapeHtml(rx) + '</span>' : '') + '</div>' +
             (it.barcode_id ? '<small class="text-muted font-monospace">' + escapeHtml(it.barcode_id) + '</small>' : '') + '</td>' +
           '<td>' + escapeHtml(it.external_barang_nama || it.external_barang_id || '-') + '</td>' +
           '<td class="text-center fw-bold">' + (Number(it.qty) || 0) + '</td>' +

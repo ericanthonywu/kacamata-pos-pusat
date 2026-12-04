@@ -96,7 +96,11 @@ function showDetail(id) {
       html += '<table class="table table-sm mb-0"><thead><tr><th>Barang</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr></thead><tbody>';
       d.detail.forEach(function(item) {
         var sub = (item.harga_beli || 0) * (item.jumlah || 1);
-        html += '<tr><td>' + (item.nama_barang || '-') + '</td><td>' + item.jumlah + '</td><td>' + fmtRp(item.harga_beli) + '</td><td>' + fmtRp(sub) + '</td></tr>';
+        var sph = item.b_sph_r || item.b_sph_l || '';
+        var cyl = item.b_cyl_r || item.b_cyl_l || '';
+        var add = item.b_add_r || item.b_add_l || '';
+        var rxStr = (sph || cyl || add) ? ' <small class="text-muted">(SPH: ' + (sph || '-') + ' CYL: ' + (cyl || '-') + ' ADD: ' + (add || '-') + ')</small>' : '';
+        html += '<tr><td>' + (item.nama_barang || '-') + rxStr + '</td><td>' + item.jumlah + '</td><td>' + fmtRp(item.harga_beli) + '</td><td>' + fmtRp(sub) + '</td></tr>';
       });
       html += '</tbody></table>';
     }

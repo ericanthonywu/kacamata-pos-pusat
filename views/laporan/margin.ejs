@@ -380,9 +380,14 @@
         var costLineStr = item.cost_line > 0 ? fmtRp(item.cost_line) : '<span class="text-muted fst-italic">0 (N/A)</span>';
         var marginClass = item.margin_line >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
 
+        var sph = item.b_sph_r || item.b_sph_l || '';
+        var cyl = item.b_cyl_r || item.b_cyl_l || '';
+        var add = item.b_add_r || item.b_add_l || '';
+        var rxStr = (sph || cyl || add) ? ' <small class="text-muted fw-normal">(SPH: ' + escapeHtml(sph || '-') + ' CYL: ' + escapeHtml(cyl || '-') + ' ADD: ' + escapeHtml(add || '-') + ')</small>' : '';
+
         html += '<tr>';
         html += '  <td><span class="badge bg-secondary">' + escapeHtml(labelTipe) + '</span></td>';
-        html += '  <td><strong>' + escapeHtml(item.nama_barang || item.keterangan || '-') + '</strong></td>';
+        html += '  <td><strong>' + escapeHtml(item.nama_barang || item.keterangan || '-') + '</strong>' + rxStr + '</td>';
         html += '  <td><span class="font-monospace small text-muted">' + escapeHtml(item.barcode_id || '-') + '</span></td>';
         html += '  <td class="text-center">' + (item.jumlah || 1) + '</td>';
         html += '  <td class="text-end">' + fmtRp(item.harga) + '</td>';

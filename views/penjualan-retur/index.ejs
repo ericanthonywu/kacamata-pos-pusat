@@ -95,7 +95,11 @@ function showDetail(id) {
       var tipeMap = { frame: 'Frame', lensa_r: 'Lensa R', lensa_l: 'Lensa L', lensa: 'Lensa', aksesoris: 'Aksesoris', softlens: 'Softlens', lain_lain: 'Lain-lain' };
       d.detail.forEach(function(item) {
         var tipe = tipeMap[item.tipe] || (item.tipe ? item.tipe.replace(/_/g, ' ').toUpperCase() : '-');
-        html += '<tr><td>' + escapeHtml(tipe) + '</td><td>' + escapeHtml(item.nama_barang || item.keterangan || '-') + '</td><td>' + item.jumlah + '</td><td>' + fmtRp(item.harga) + '</td></tr>';
+        var sph = item.b_sph_r || item.b_sph_l || '';
+        var cyl = item.b_cyl_r || item.b_cyl_l || '';
+        var add = item.b_add_r || item.b_add_l || '';
+        var rxStr = (sph || cyl || add) ? ' <small class="text-muted">(SPH: ' + escapeHtml(sph || '-') + ' CYL: ' + escapeHtml(cyl || '-') + ' ADD: ' + escapeHtml(add || '-') + ')</small>' : '';
+        html += '<tr><td>' + escapeHtml(tipe) + '</td><td>' + escapeHtml(item.nama_barang || item.keterangan || '-') + rxStr + '</td><td>' + item.jumlah + '</td><td>' + fmtRp(item.harga) + '</td></tr>';
       });
       html += '</tbody></table>';
     }

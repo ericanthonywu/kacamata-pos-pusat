@@ -191,6 +191,8 @@ exports.getDetailById = async function (penjualanId) {
       'penjualan_detail.*',
       'barang.nama_barang',
       'barang.barcode_id',
+      'barang.sph_r as b_sph_r', 'barang.cyl_r as b_cyl_r', 'barang.add_r as b_add_r',
+      'barang.sph_l as b_sph_l', 'barang.cyl_l as b_cyl_l', 'barang.add_l as b_add_l',
       db.raw(`${SQL_HARGA_BELI} as harga_beli`)
     )
     .leftJoin('barang', 'penjualan_detail.barang_id', 'barang.id')

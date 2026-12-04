@@ -3,7 +3,13 @@ const TABLE = 'penjualan_retur_detail';
 
 exports.findByReturId = function (returId) {
   return db(TABLE)
-    .select('penjualan_retur_detail.*', 'barang.nama_barang', 'barang.barcode_id')
+    .select(
+      'penjualan_retur_detail.*',
+      'barang.nama_barang',
+      'barang.barcode_id',
+      'barang.sph_r as b_sph_r', 'barang.cyl_r as b_cyl_r', 'barang.add_r as b_add_r',
+      'barang.sph_l as b_sph_l', 'barang.cyl_l as b_cyl_l', 'barang.add_l as b_add_l'
+    )
     .leftJoin('barang', 'penjualan_retur_detail.barang_id', 'barang.id')
     .where('penjualan_retur_detail.penjualan_retur_id', returId)
     .orderBy('penjualan_retur_detail.id', 'asc');
