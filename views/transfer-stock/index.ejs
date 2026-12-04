@@ -177,8 +177,6 @@
       <thead>
         <tr>
           <th>Waktu</th>
-          <th>Tujuan</th>
-          <th>User</th>
           <th class="text-center">Jml Item</th>
           <th class="text-center">Total Qty</th>
           <th>Catatan</th>
@@ -923,18 +921,6 @@ $(function () {
           var dt = new Date(d);
           return '<div class="fw-semibold">' + dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + '</div>' +
             '<small class="text-muted font-monospace">' + dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '</small>';
-        }
-      },
-      {
-        data: 'tujuan',
-        render: function (d) {
-          return '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">' + escapeHtml(d || 'Cabang Ketapang') + '</span>';
-        }
-      },
-      {
-        data: 'user_nama',
-        render: function (d) {
-          return escapeHtml(d || '-');
         }
       },
       {
