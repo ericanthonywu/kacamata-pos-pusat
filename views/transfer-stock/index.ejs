@@ -208,7 +208,6 @@
                 <th>Barang (Gudang KL)</th>
                 <th>Target Cabang</th>
                 <th class="text-center">Qty</th>
-                <th class="text-center">Stok KL (Sebelum → Sesudah)</th>
               </tr>
             </thead>
             <tbody id="detailTransferItems"></tbody>
@@ -984,7 +983,7 @@ $(function () {
 function openHistoryDetail(id) {
   $('#detailTransferId').text('#' + id);
   $('#detailTransferMeta').html('<div class="col-12 text-muted">Memuat detail...</div>');
-  $('#detailTransferItems').html('<tr><td colspan="4" class="text-center text-muted py-3">Memuat...</td></tr>');
+  $('#detailTransferItems').html('<tr><td colspan="3" class="text-center text-muted py-3">Memuat...</td></tr>');
   var modalEl = document.getElementById('modalDetailTransfer');
   var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
   modal.show();
@@ -994,7 +993,7 @@ function openHistoryDetail(id) {
     method: 'GET',
     success: function (res) {
       if (!res || !res.success || !res.data) {
-        $('#detailTransferItems').html('<tr><td colspan="4" class="text-center text-danger py-3">Gagal memuat detail</td></tr>');
+        $('#detailTransferItems').html('<tr><td colspan="3" class="text-center text-danger py-3">Gagal memuat detail</td></tr>');
         return;
       }
       var h = res.data;
@@ -1011,20 +1010,18 @@ function openHistoryDetail(id) {
 
       var rows = '';
       (h.items || []).forEach(function (it) {
-        var stockInfo = (it.old_qty !== null && it.new_qty !== null) ? (it.old_qty + ' → ' + it.new_qty) : '-';
         var rx = formatPrescription(it);
         rows += '<tr>' +
           '<td><div class="fw-semibold">' + escapeHtml(it.local_barang_nama) + (rx ? '<span class="text-primary fw-normal small">' + escapeHtml(rx) + '</span>' : '') + '</div>' +
             (it.barcode_id ? '<small class="text-muted font-monospace">' + escapeHtml(it.barcode_id) + '</small>' : '') + '</td>' +
           '<td>' + escapeHtml(it.external_barang_nama || it.external_barang_id || '-') + '</td>' +
           '<td class="text-center fw-bold">' + (Number(it.qty) || 0) + '</td>' +
-          '<td class="text-center font-monospace small">' + escapeHtml(stockInfo) + '</td>' +
         '</tr>';
       });
-      $('#detailTransferItems').html(rows || '<tr><td colspan="4" class="text-center text-muted py-3">Tidak ada item</td></tr>');
+      $('#detailTransferItems').html(rows || '<tr><td colspan="3" class="text-center text-muted py-3">Tidak ada item</td></tr>');
     },
     error: function () {
-      $('#detailTransferItems').html('<tr><td colspan="4" class="text-center text-danger py-3">Terjadi kesalahan saat memuat detail</td></tr>');
+      $('#detailTransferItems').html('<tr><td colspan="3" class="text-center text-danger py-3">Terjadi kesalahan saat memuat detail</td></tr>');
     }
   });
 }
