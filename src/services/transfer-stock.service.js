@@ -136,7 +136,6 @@ async function pushTransferToBranch(config, payload) {
 }
 
 exports.executeTransfer = async function (data, user) {
-  const batchType = 'transfer'; // Strictly Kirim Stok (Transfer Out) from Pusat to Cabang
   let rawItems = [];
 
   if (Array.isArray(data.items) && data.items.length > 0) {
@@ -276,8 +275,6 @@ exports.executeTransfer = async function (data, user) {
       local_barang_nama: results[0].local_barang_nama,
       external_barang_id: results[0].external_barang_id,
       qty: results.length === 1 ? results[0].qty : totalQty,
-      old_qty: results[0].old_qty,
-      new_qty: results[0].new_qty,
       message: results.length === 1
         ? `Berhasil transfer stok! ${results[0].qty} pcs ${results[0].local_barang_nama} telah dikirim ke Cabang Ketapang.`
         : `Berhasil transfer ${results.length} barang (total ${totalQty} pcs) ke Cabang Ketapang!`
