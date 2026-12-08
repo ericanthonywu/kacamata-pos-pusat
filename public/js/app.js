@@ -350,8 +350,8 @@ function printBarcodesBrowser(items, format) {
       '<div class="name">' + escapeHtml(item.nama_barang || '-') + '</div>' +
       '<div class="bc-wrapper"><svg class="bc" data-code="' + escapeHtml(item.barcode_id) + '"></svg></div>' +
       '<div class="bottom-info">' +
-      '<span>' + escapeHtml(item.barcode_id) + '</span>' +
-      '<span>' + priceStr + '</span>' +
+      '<span class="bc-code">' + escapeHtml(item.barcode_id) + '</span>' +
+      '<span class="bc-price">' + priceStr + '</span>' +
       '</div>' +
       '</div>';
   }
@@ -402,7 +402,8 @@ function printBarcodesBrowser(items, format) {
     '.name { font-size: 6pt; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; text-align: left; margin-bottom: 0.5mm; }',
     '.bc-wrapper { display: flex; justify-content: center; align-items: center; overflow: hidden; height: 3mm; width: 30%; margin: 0 auto; }',
     'svg { display: block; max-height: 100%; }',
-    '.bottom-info { display: flex; justify-content: space-between; font-size: 6pt; font-weight: normal; margin-top: 0.5mm; }',
+    '.bottom-info { display: flex; justify-content: space-between; align-items: baseline; font-size: 5.5pt; font-weight: normal; margin-top: 0.5mm; }',
+    '.bc-price { font-size: 8.5pt; font-weight: bold; white-space: nowrap; }',
     '</style></head><body>',
     labels,
     '<script>',
