@@ -12,7 +12,7 @@
             <% }); %>
         </select>
       </div>
-      <% if (['admin', 'supervisor'].includes(currentUser.hak_akses) ) { %>
+      <% if (['admin', 'admin-assistant'].includes(currentUser.hak_akses) ) { %>
         <div class="d-flex gap-2 align-items-center">
           <button class="btn btn-outline-info btn-sm d-none" id="btnViewSelected"><i class="bi bi-list-check"></i> Lihat Terpilih (<span class="selected-count">0</span>)</button>
           <button class="btn btn-danger btn-sm d-none" id="btnBulkDelete"><i class="bi bi-trash"></i> Hapus Terpilih (<span class="selected-count">0</span>)</button>
@@ -25,7 +25,7 @@
       <table id="tblBarang" class="table table-hover mb-0" style="width:100%">
         <thead>
           <tr>
-            <% if (['admin', 'supervisor'].includes(currentUser.hak_akses) ) { %>
+            <% if (['admin', 'admin-assistant'].includes(currentUser.hak_akses) ) { %>
               <th style="width:44px; cursor:pointer;" class="text-center select-all-cell" title="Pilih semua di halaman ini">
                 <div class="d-flex justify-content-center align-items-center">
                   <input class="form-check-input" type="checkbox" id="selectAll" style="cursor:pointer;">
@@ -118,7 +118,7 @@
       </div>
     </div>
 
-    <% if (['admin', 'supervisor'].includes(currentUser.hak_akses) ) { %>
+    <% if (['admin', 'admin-assistant'].includes(currentUser.hak_akses) ) { %>
       <!-- Selected Items Modal -->
       <div class="modal fade" id="selectedItemsModal" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -188,7 +188,7 @@
     <% } %>
 
     <script>
-      window.userRole = '<%= currentUser.hak_akses === "supervisor" ? "admin" : currentUser.hak_akses %>';
+      window.userRole = '<%= currentUser.hak_akses === "admin-assistant" ? "admin" : currentUser.hak_akses %>';
       $(function () {
         var selectedItems = new Map();
 

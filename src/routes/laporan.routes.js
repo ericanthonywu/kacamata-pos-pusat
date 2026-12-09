@@ -10,7 +10,7 @@ router.get('/kas/chart', auth, c.kasChart);
 router.get('/komisi', auth, requireStrictAdmin, c.komisi);
 router.get('/komisi/detail/:sales_id', auth, requireStrictAdmin, c.komisiDetail);
 
-// Margin analysis (strict admin only, bukan supervisor)
+// Margin analysis (strict admin only, bukan admin-assistant)
 router.get('/margin', auth, requireStrictAdmin, marginC.index);
 router.get('/margin/dt', auth, requireStrictAdmin, marginC.datatables);
 router.get('/margin/detail/:id', auth, requireStrictAdmin, marginC.detail);

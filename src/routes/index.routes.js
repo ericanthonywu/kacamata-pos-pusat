@@ -42,7 +42,7 @@ router.get('/', auth, async (req, res, next) => {
   try {
     const today = todayStr();
     const fom = firstDayOfMonth();
-    const isAdmin = ['admin', 'supervisor'].includes(req.session?.user?.hak_akses);
+    const isAdmin = ['admin', 'admin-assistant'].includes(req.session?.user?.hak_akses);
 
     const promises = [
       laporanService.getDashboardSummary(today, fom),

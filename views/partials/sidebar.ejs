@@ -1,5 +1,5 @@
 <% const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
-<% const isAdmin = currentUser && ['admin', 'supervisor'].includes(currentUser.hak_akses); %>
+<% const isAdmin = currentUser && ['admin', 'admin-assistant'].includes(currentUser.hak_akses); %>
 <% const isGudang = currentUser && currentUser.hak_akses === 'gudang'; %>
 <nav class="sidebar">
   <div class="sidebar-brand">

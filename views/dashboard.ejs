@@ -1,5 +1,5 @@
 <% function fmtRp(v) { return 'Rp ' + Number(v||0).toLocaleString('id-ID'); } const isAdmin=currentUser &&
-  ['admin', 'supervisor'].includes(currentUser.hak_akses) ; const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
+  ['admin', 'admin-assistant'].includes(currentUser.hak_akses) ; const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
   <%- include('./partials/top', { title, activePage }) %>
 
     <div class="d-flex justify-content-between align-items-center mb-4">

@@ -1,4 +1,4 @@
-// Role 'supervisor' = akses setara admin, kecuali area yang memakai requireStrictAdmin
+// Role 'admin-assistant' = akses setara admin, kecuali area yang memakai requireStrictAdmin
 // (komisi, analisis margin, manajemen pengguna) dan laporan kas mingguan/bulanan.
 function deny(req, res) {
   if (req.xhr || req.headers.accept?.includes('json')) {
@@ -20,8 +20,8 @@ function requireRole(role) {
       return next();
     }
 
-    // Supervisor is treated as admin for admin-level routes
-    if (role === 'admin' && userRole === 'supervisor') {
+    // Admin-assistant is treated as admin for admin-level routes
+    if (role === 'admin' && userRole === 'admin-assistant') {
       return next();
     }
 
@@ -54,5 +54,5 @@ module.exports = {
   requireAdmin: requireRole('admin'),
   requireStrictAdmin: requireAnyOf(['admin']),
   requireGudang: requireRole('gudang'),
-  requireAdminOrGudang: requireAnyOf(['admin', 'supervisor', 'gudang']),
+  requireAdminOrGudang: requireAnyOf(['admin', 'admin-assistant', 'gudang']),
 };

@@ -13,12 +13,12 @@ function fmtDate(d) { return d ? new Date(d).toLocaleDateString('id-ID') : '-'; 
     <button class="btn btn-sm btn-secondary" onclick="reloadTable()"><i class="bi bi-search"></i> Terapkan</button>
     <button class="btn btn-sm btn-outline-danger" onclick="resetFilter()"><i class="bi bi-x-circle"></i> Reset</button>
   </div>
-  <% if (['admin', 'supervisor'].includes(currentUser.hak_akses)) { %>
+  <% if (['admin', 'admin-assistant'].includes(currentUser.hak_akses)) { %>
   <a href="<%= bp %>/pembelian/baru" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> Pembelian Baru</a>
   <% } %>
 </div>
 
-<% if (currentUser && ['admin', 'supervisor'].includes(currentUser.hak_akses)) { %>
+<% if (currentUser && ['admin', 'admin-assistant'].includes(currentUser.hak_akses)) { %>
 <div class="row mb-3">
   <div class="col-md-3">
     <div class="stat-card">
@@ -39,7 +39,7 @@ function fmtDate(d) { return d ? new Date(d).toLocaleDateString('id-ID') : '-'; 
 
 <div class="card p-3">
   <table id="tblPembelian" class="table table-hover mb-0" style="width:100%">
-    <thead><tr><th>Kode</th><th>Tanggal</th><th>Supplier</th><% if (['admin', 'supervisor'].includes(currentUser.hak_akses)) { %><th>Total Harga</th><% } %><th>Status</th><th style="width:180px">Aksi</th></tr></thead>
+    <thead><tr><th>Kode</th><th>Tanggal</th><th>Supplier</th><% if (['admin', 'admin-assistant'].includes(currentUser.hak_akses)) { %><th>Total Harga</th><% } %><th>Status</th><th style="width:180px">Aksi</th></tr></thead>
     <tbody></tbody>
   </table>
 </div>
@@ -55,7 +55,7 @@ function fmtDate(d) { return d ? new Date(d).toLocaleDateString('id-ID') : '-'; 
 </div>
 
 <script>
-window.userRole = '<%= currentUser.hak_akses === "supervisor" ? "admin" : currentUser.hak_akses %>';
+window.userRole = '<%= currentUser.hak_akses === "admin-assistant" ? "admin" : currentUser.hak_akses %>';
 var table;
 $(function() {
   var d = new Date();
@@ -155,7 +155,7 @@ $(function() {
         data: 'supplier_nama',
         render: function(data) { return escapeHtml(data || '-'); }
       },
-      <% if (['admin', 'supervisor'].includes(currentUser.hak_akses)) { %>
+      <% if (['admin', 'admin-assistant'].includes(currentUser.hak_akses)) { %>
       { 
         data: 'total_harga',
         className: 'fw-bold',

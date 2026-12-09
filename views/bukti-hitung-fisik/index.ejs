@@ -83,7 +83,7 @@
       </div>
 
       <script>
-        window.userRole = '<%= currentUser.hak_akses === "supervisor" ? "admin" : currentUser.hak_akses %>';
+        window.userRole = '<%= currentUser.hak_akses === "admin-assistant" ? "admin" : currentUser.hak_akses %>';
         $(function () {
           function newExportAction(e, dt, button, config) {
             var self = this;
