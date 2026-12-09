@@ -15,7 +15,7 @@ exports.authenticate = async function (username, password) {
   return { id: user.id, nama: user.nama, username: user.username, hak_akses: user.hak_akses };
 };
 
-const VALID_ROLES = ['admin', 'kasir', 'gudang'];
+const VALID_ROLES = ['admin', 'supervisor', 'kasir', 'gudang'];
 
 exports.create = async function (data) {
   if (!(data.nama || '').trim() || !(data.username || '').trim() || !data.password)

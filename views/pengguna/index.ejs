@@ -28,7 +28,7 @@
             <td class="font-monospace">
               <%= item.username %>
             </td>
-            <td><span class="badge <%= item.hak_akses === 'admin' ? 'bg-info' : item.hak_akses === 'gudang' ? 'bg-warning text-dark' : 'bg-success' %>">
+            <td><span class="badge <%= item.hak_akses === 'admin' ? 'bg-info' : item.hak_akses === 'supervisor' ? 'bg-primary' : item.hak_akses === 'gudang' ? 'bg-warning text-dark' : 'bg-success' %>">
                 <%= item.hak_akses %>
               </span></td>
             <td>
@@ -61,6 +61,7 @@
             <div class="col-6 mb-3"><label class="form-label small">Hak Akses</label>
               <select class="form-select" id="hak_akses">
                 <option value="admin">Admin</option>
+                <option value="supervisor">Supervisor</option>
                 <option value="kasir">Kasir</option>
                 <option value="gudang">Gudang</option>
               </select>

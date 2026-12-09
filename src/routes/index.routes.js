@@ -8,7 +8,7 @@ const { promisify } = require('util');
 const execAsync = promisify(exec);
 
 const auth = require('../middleware/auth');
-const { requireAdmin, requireAdminOrGudang } = require('../middleware/rbac');
+const { requireAdmin, requireStrictAdmin, requireAdminOrGudang } = require('../middleware/rbac');
 
 const pembayaranPembelianService = require('../services/pembayaran-pembelian.service');
 const pembayaranPenjualanService = require('../services/pembayaran-penjualan.service');
@@ -42,7 +42,7 @@ router.get('/', auth, async (req, res, next) => {
   try {
     const today = todayStr();
     const fom = firstDayOfMonth();
-    const isAdmin = req.session?.user?.hak_akses === 'admin';
+    const isAdmin = ['admin', 'supervisor'].includes(req.session?.user?.hak_akses);
 
     const promises = [
       laporanService.getDashboardSummary(today, fom),
@@ -120,7 +120,7 @@ router.use('/barang', require('./barang.routes'));
 router.use('/supplier', requireAdmin, require('./supplier.routes'));
 router.use('/pelanggan', require('./pelanggan.routes'));
 router.use('/sales', requireAdmin, require('./sales.routes'));
-router.use('/pengguna', requireAdmin, require('./pengguna.routes'));
+router.use('/pengguna', requireStrictAdmin, require('./pengguna.routes'));
 router.use('/penjualan', require('./penjualan.routes'));
 router.use('/pembelian', require('./pembelian.routes'));
 router.use('/pembelian-retur', requireAdmin, require('./pembelian-retur.routes'));

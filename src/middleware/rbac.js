@@ -1,3 +1,13 @@
+// Role 'supervisor' = akses setara admin, kecuali area yang memakai requireStrictAdmin
+// (komisi, analisis margin, manajemen pengguna) dan laporan kas mingguan/bulanan.
+function deny(req, res) {
+  if (req.xhr || req.headers.accept?.includes('json')) {
+    return res.status(403).json({ success: false, message: 'Akses ditolak. Anda tidak memiliki izin.' });
+  }
+  req.flash('error', 'Akses ditolak. Anda tidak memiliki izin ke halaman tersebut.');
+  return res.redirect('/');
+}
+
 function requireRole(role) {
   return function (req, res, next) {
     if (!req.session?.user) {
@@ -10,18 +20,16 @@ function requireRole(role) {
       return next();
     }
 
+    // Supervisor is treated as admin for admin-level routes
+    if (role === 'admin' && userRole === 'supervisor') {
+      return next();
+    }
+
     if (userRole === role) {
       return next();
     }
 
-    // If request is an API/AJAX call
-    if (req.xhr || req.headers.accept?.includes('json')) {
-      return res.status(403).json({ success: false, message: 'Akses ditolak. Anda tidak memiliki izin.' });
-    }
-
-    // Normal page load
-    req.flash('error', 'Akses ditolak. Anda tidak memiliki izin ke halaman tersebut.');
-    return res.redirect('/');
+    return deny(req, res);
   };
 }
 
@@ -36,20 +44,15 @@ function requireAnyOf(roles) {
       return next();
     }
 
-    // If request is an API/AJAX call
-    if (req.xhr || req.headers.accept?.includes('json')) {
-      return res.status(403).json({ success: false, message: 'Akses ditolak. Anda tidak memiliki izin.' });
-    }
-
-    // Normal page load
-    req.flash('error', 'Akses ditolak. Anda tidak memiliki izin ke halaman tersebut.');
-    return res.redirect('/');
+    return deny(req, res);
   };
 }
 
 module.exports = {
   requireRole,
+  requireAnyOf,
   requireAdmin: requireRole('admin'),
+  requireStrictAdmin: requireAnyOf(['admin']),
   requireGudang: requireRole('gudang'),
-  requireAdminOrGudang: requireAnyOf(['admin', 'gudang']),
+  requireAdminOrGudang: requireAnyOf(['admin', 'supervisor', 'gudang']),
 };
