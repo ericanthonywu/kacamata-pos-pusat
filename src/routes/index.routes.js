@@ -91,7 +91,7 @@ router.get('/api/dashboard/recent-pelanggan', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, error: err.message }); }
 });
 
-router.get('/api/dashboard/sales-performance', auth, requireAdmin, async (req, res) => {
+router.get('/api/dashboard/sales-performance', auth, requireStrictAdmin, async (req, res) => {
   try {
     const data = await laporanService.getSalesPerformance(req.query.from || firstDayOfMonth(), req.query.to || todayStr());
     res.json({ success: true, data });

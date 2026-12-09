@@ -4,9 +4,11 @@ const { todayStr, firstDayOfMonth, getMonthRange } = require('../utils/date.help
 
 exports.kas = async function (req, res, next) {
   try {
+    const isAssistant = req.session?.user?.hak_akses === 'admin-assistant';
+    const today = todayStr();
     const filters = {
-      from: req.query.from || firstDayOfMonth(),
-      to: req.query.to || todayStr(),
+      from: isAssistant ? today : (req.query.from || firstDayOfMonth()),
+      to: isAssistant ? today : (req.query.to || today),
       sales_id: req.query.sales_id || null,
     };
     const [summary, salesList] = await Promise.all([
@@ -25,7 +27,11 @@ exports.kas = async function (req, res, next) {
 
 exports.kasDatatables = async function (req, res) {
   try {
-    const result = await laporanService.getKasDatatablesData(req.query);
+    const isAssistant = req.session?.user?.hak_akses === 'admin-assistant';
+    const query = isAssistant
+      ? { ...req.query, from: todayStr(), to: todayStr() }
+      : req.query;
+    const result = await laporanService.getKasDatatablesData(query);
     res.json({
       draw: parseInt(req.query.draw),
       recordsTotal: result.recordsTotal,
@@ -39,12 +45,14 @@ exports.kasDatatables = async function (req, res) {
 
 exports.kasChart = async function (req, res) {
   try {
+    const isAssistant = req.session?.user?.hak_akses === 'admin-assistant';
+    const today = todayStr();
     const data = await laporanService.getKasChartData({
-      from: req.query.from,
-      to: req.query.to,
+      from: isAssistant ? today : req.query.from,
+      to: isAssistant ? today : req.query.to,
       sales_id: req.query.sales_id,
       // admin-assistant hanya boleh melihat grafik harian
-      group_by: req.session?.user?.hak_akses === 'admin-assistant' ? 'day' : (req.query.group_by || 'day'),
+      group_by: isAssistant ? 'day' : (req.query.group_by || 'day'),
     });
     res.json({ success: true, data });
   } catch (err) {

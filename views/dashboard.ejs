@@ -1,5 +1,5 @@
 <% function fmtRp(v) { return 'Rp ' + Number(v||0).toLocaleString('id-ID'); } const isAdmin=currentUser &&
-  ['admin', 'admin-assistant'].includes(currentUser.hak_akses) ; const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
+  ['admin', 'admin-assistant'].includes(currentUser.hak_akses) ; const isStrictAdmin = currentUser && currentUser.hak_akses === 'admin'; const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
   <%- include('./partials/top', { title, activePage }) %>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -132,6 +132,7 @@
             </div>
           </div>
 
+          <% if (isStrictAdmin) { %>
           <!-- Grafik Arus Kas (full width) -->
           <div class="card p-3 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -139,21 +140,24 @@
             </div>
             <div id="kasChart" style="width:100%; height:370px;"></div>
           </div>
+          <% } %>
 
           <!-- Row: Top 10 Barang + Performa Sales -->
           <div class="row g-3 mb-4">
-            <div class="col-md-6">
+            <div class="<%= isStrictAdmin ? 'col-md-6' : 'col-12' %>">
               <div class="card p-3" style="min-height:380px;">
                 <h6 class="fw-bold mb-3"><i class="bi bi-trophy me-2"></i>Top 10 Barang Terlaris</h6>
                 <div id="topBarangChart" style="width:100%; height:320px;"></div>
               </div>
             </div>
+            <% if (isStrictAdmin) { %>
             <div class="col-md-6">
               <div class="card p-3" style="min-height:380px;">
                 <h6 class="fw-bold mb-3"><i class="bi bi-person-badge me-2"></i>Performa Sales Bulan Ini</h6>
                 <div id="salesPerfChart" style="width:100%; height:320px;"></div>
               </div>
             </div>
+            <% } %>
           </div>
 
           <!-- Row: Breakdown Kategori + Tren Transaksi -->

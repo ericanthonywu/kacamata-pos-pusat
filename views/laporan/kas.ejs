@@ -2,14 +2,15 @@
   Date(d).toLocaleDateString('id-ID') : '-' ; } %>
   <%- include('../partials/top', { title, activePage }) %>
 
+    <% const isAssistant = currentUser && currentUser.hak_akses === 'admin-assistant'; %>
     <div class="row g-2 mb-3 align-items-end">
       <div class="col-auto">
         <label class="form-label small">Dari</label>
-        <input type="date" id="filterFrom" class="form-control form-control-sm" value="<%= filters.from || '' %>">
+        <input type="date" id="filterFrom" class="form-control form-control-sm" value="<%= filters.from || '' %>" <%= isAssistant ? 'disabled' : '' %>>
       </div>
       <div class="col-auto">
         <label class="form-label small">Sampai</label>
-        <input type="date" id="filterTo" class="form-control form-control-sm" value="<%= filters.to || '' %>">
+        <input type="date" id="filterTo" class="form-control form-control-sm" value="<%= filters.to || '' %>" <%= isAssistant ? 'disabled' : '' %>>
       </div>
       <div class="col-auto">
         <label class="form-label small">Sales</label>

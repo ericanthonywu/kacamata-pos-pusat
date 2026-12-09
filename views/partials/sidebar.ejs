@@ -1,5 +1,6 @@
 <% const bp = typeof basePath !== 'undefined' ? basePath : ''; %>
 <% const isAdmin = currentUser && ['admin', 'admin-assistant'].includes(currentUser.hak_akses); %>
+<% const isStrictAdmin = currentUser && currentUser.hak_akses === 'admin'; %>
 <% const isGudang = currentUser && currentUser.hak_akses === 'gudang'; %>
 <nav class="sidebar">
   <div class="sidebar-brand">
@@ -37,7 +38,7 @@
     <a href="<%= bp %>/laporan/kas" class="sidebar-link <%= activePage === 'laporan-kas' ? 'active' : '' %>">
       <i class="bi bi-graph-up"></i> Laporan Kas
     </a>
-    <% if (isAdmin) { %>
+    <% if (isStrictAdmin) { %>
     <a href="<%= bp %>/laporan/komisi" class="sidebar-link <%= activePage === 'laporan-komisi' ? 'active' : '' %>">
       <i class="bi bi-award"></i> Laporan Komisi
     </a>
