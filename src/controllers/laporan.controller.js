@@ -43,7 +43,8 @@ exports.kasChart = async function (req, res) {
       from: req.query.from,
       to: req.query.to,
       sales_id: req.query.sales_id,
-      group_by: req.query.group_by || 'day',
+      // admin-assistant hanya boleh melihat grafik harian
+      group_by: req.session?.user?.hak_akses === 'admin-assistant' ? 'day' : (req.query.group_by || 'day'),
     });
     res.json({ success: true, data });
   } catch (err) {
