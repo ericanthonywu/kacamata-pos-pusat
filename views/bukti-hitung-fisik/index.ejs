@@ -19,7 +19,9 @@
             Reset</button>
         </div>
         <div class="col-auto ms-auto">
+          <% if (!currentUser || currentUser.hak_akses !== 'kasir') { %>
           <button class="btn btn-primary btn-sm" id="btnAdd"><i class="bi bi-plus"></i> Tambah</button>
+          <% } %>
         </div>
       </div>
 
